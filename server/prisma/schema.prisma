@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ServiceType {
+  POLICE_CERT
+  APOSTILLE
+  FINGERPRINT
+}
+
+enum OrderStage {
+  RECEIVED
+  DOCS_CHECKED
+  SUBMITTED
+  ISSUED
+  DELIVERED
+  ON_HOLD
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  username     String    @unique
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+
+  @@index([email])
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Order {
+  id           String         @id @default(uuid()) @db.Uuid
+  reference    String         @unique
+  customerName String
+  email        String
+  service      ServiceType
+  receivedOn   DateTime       @db.Date
+  stage        OrderStage
+  stageSince   DateTime       @db.Date
+  neededBy     DateTime?      @db.Date
+  heldFrom     OrderStage?
+  holdReason   String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  history      OrderHistory[]
+
+  @@index([stage])
+  @@index([email])
+  @@index([receivedOn])
+}
+
+model OrderHistory {
+  id            String   @id @default(uuid()) @db.Uuid
+  orderId       String   @db.Uuid
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  action        String
+  previousStage String?
+  newStage      String?
+  reason        String?
+  actorName     String
+  createdAt     DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
