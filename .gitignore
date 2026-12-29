@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build output
+dist/
+client/dist/
+server/dist/
+
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Prisma generated artifacts (optional if generated on install)
+server/prisma/*.db
+server/prisma/*.db-journal
+
+# Test coverage
+coverage/
+client/coverage/
+server/coverage/
