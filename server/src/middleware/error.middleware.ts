@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 import { AppError } from '../utils/errors';
+import { isDatabaseConnectionError } from '../utils/dbRetry';
 
 export function notFoundHandler(req: Request, _res: Response, next: NextFunction): void {
   next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404));
@@ -53,6 +54,17 @@ export function errorHandler(
       });
       return;
     }
+  }
+
+  if (isDatabaseConnectionError(err)) {
+    console.error('Database connection error:', err);
+    res.status(503).json({
+      success: false,
+      error: {
+        message: 'Database connection dropped or is waking up. Please try again in a moment.',
+      },
+    });
+    return;
   }
 
   console.error('Unhandled server error:', err);

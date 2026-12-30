@@ -62,6 +62,9 @@ export function SignupPage() {
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none"
               required
             />
+            <p className="mt-1 text-xs text-slate-500">
+              3–30 characters: letters, numbers, _, ., or - (no spaces).
+            </p>
           </div>
 
           <div>
